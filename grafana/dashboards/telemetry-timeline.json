@@ -1,0 +1,265 @@
+{
+  "uid": "telemetry-timeline",
+  "title": "Run and Session Explorer",
+  "description": "Select a session or run to inspect events chronologically.",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "telemetry"
+  ],
+  "timezone": "utc",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "project_id",
+        "label": "Project",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(project_id))), '~missing') AS __value, coalesce(toString(project_id), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(project_id))), '~missing') AS __value, coalesce(toString(project_id), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "version",
+        "label": "Version",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(version))), '~missing') AS __value, coalesce(toString(version), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(version))), '~missing') AS __value, coalesce(toString(version), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "balance_revision",
+        "label": "Balance revision",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(balance_revision))), '~missing') AS __value, coalesce(toString(balance_revision), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(balance_revision))), '~missing') AS __value, coalesce(toString(balance_revision), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(environment))), '~missing') AS __value, coalesce(toString(environment), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(environment))), '~missing') AS __value, coalesce(toString(environment), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "platform",
+        "label": "Platform",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(platform))), '~missing') AS __value, coalesce(toString(platform), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(platform))), '~missing') AS __value, coalesce(toString(platform), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "source",
+        "label": "Source",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT coalesce(concat('v', hex(toString(source))), '~missing') AS __value, coalesce(toString(source), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "definition": "SELECT coalesce(concat('v', hex(toString(source))), '~missing') AS __value, coalesce(toString(source), '\u2205 Missing') AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) GROUP BY __text, __value ORDER BY count() DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "session_id",
+        "label": "Session",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT concat('v', hex(session_id)) AS __value, session_id AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND session_id IS NOT NULL GROUP BY __text, __value ORDER BY max(timestamp) DESC, __text LIMIT 150",
+        "definition": "SELECT concat('v', hex(session_id)) AS __value, session_id AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND session_id IS NOT NULL GROUP BY __text, __value ORDER BY max(timestamp) DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      },
+      {
+        "name": "run_id",
+        "label": "Run",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "telemetry-clickhouse"
+        },
+        "refresh": 2,
+        "query": "SELECT concat('v', hex(run_id)) AS __value, run_id AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND run_id IS NOT NULL GROUP BY __text, __value ORDER BY max(timestamp) DESC, __text LIMIT 150",
+        "definition": "SELECT concat('v', hex(run_id)) AS __value, run_id AS __text FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND run_id IS NOT NULL GROUP BY __text, __value ORDER BY max(timestamp) DESC, __text LIMIT 150",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "~",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "sort": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Session timeline",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "telemetry-clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "telemetry-clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "rawSql": "SELECT timestamp, dateDiff('millisecond', min(timestamp) OVER (PARTITION BY project_id, session_id), timestamp) AS elapsed_ms, project_id, session_id, event_name, player_id, version, balance_revision, platform, environment, source, properties FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${session_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${session_id:percentencode}$$)), coalesce(concat('v', hex(toString(session_id))), '~missing'))) AND startsWith(decodeURLComponent($$${session_id:percentencode}$$), 'v') ORDER BY timestamp, event_id LIMIT 1000"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "description": "Elapsed time is measured from the first selected event in each project in the chosen time range."
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Run timeline",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "telemetry-clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "telemetry-clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "rawSql": "SELECT timestamp, dateDiff('millisecond', min(timestamp) OVER (PARTITION BY project_id, run_id), timestamp) AS elapsed_ms, project_id, run_id, event_name, player_id, version, balance_revision, platform, environment, source, properties FROM telemetry.events WHERE $__timeFilter_ms(timestamp) AND (has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${project_id:percentencode}$$)), coalesce(concat('v', hex(toString(project_id))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${version:percentencode}$$)), coalesce(concat('v', hex(toString(version))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${balance_revision:percentencode}$$)), coalesce(concat('v', hex(toString(balance_revision))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${environment:percentencode}$$)), coalesce(concat('v', hex(toString(environment))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${platform:percentencode}$$)), coalesce(concat('v', hex(toString(platform))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${source:percentencode}$$)), coalesce(concat('v', hex(toString(source))), '~missing'))) AND (has(splitByChar(',', decodeURLComponent($$${run_id:percentencode}$$)), '~') OR has(splitByChar(',', decodeURLComponent($$${run_id:percentencode}$$)), coalesce(concat('v', hex(toString(run_id))), '~missing'))) AND startsWith(decodeURLComponent($$${run_id:percentencode}$$), 'v') ORDER BY timestamp, event_id LIMIT 1000"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "description": "Elapsed time is measured from the first selected event in each project in the chosen time range."
+    }
+  ]
+}

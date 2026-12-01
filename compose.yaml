@@ -1,0 +1,174 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3.76.2
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: telemetry_schema
+      CLICKHOUSE_PASSWORD: ${TELEMETRY_SCHEMA_PASSWORD:?set a ClickHouse schema password}
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
+      CLICKHOUSE_INIT_TIMEOUT: "60"
+      TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-90}
+      TELEMETRY_WRITER_PASSWORD: ${TELEMETRY_WRITER_PASSWORD:?set a writer password}
+      TELEMETRY_ACTIVITY_PASSWORD: ${TELEMETRY_ACTIVITY_PASSWORD:?set an activity reader password}
+      TELEMETRY_GRAFANA_DB_PASSWORD: ${TELEMETRY_GRAFANA_DB_PASSWORD:?set a Grafana database password}
+      TELEMETRY_MONITOR_DB_PASSWORD: ${TELEMETRY_MONITOR_DB_PASSWORD:?set a ClickHouse monitoring password}
+      TELEMETRY_MCP_DB_PASSWORD: ${TELEMETRY_MCP_DB_PASSWORD:-}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/migrations:/opt/telemetry/migrations:ro
+      - ./clickhouse/config/views.sql:/opt/telemetry/views.sql:ro
+      - ./clickhouse/config/initialize.sh:/docker-entrypoint-initdb.d/10-telemetry.sh:ro
+      - ./clickhouse/config/server.xml:/etc/clickhouse-server/config.d/telemetry.xml:ro
+      - ./clickhouse/config/zz-schema-loopback.xml:/etc/clickhouse-server/users.d/zz-schema-loopback.xml:ro
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(cat /proc/1/comm)" = clickhouse-serv && wget -q -O /dev/null -T 2 http://127.0.0.1:8123/ping']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    networks: [data]
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      TELEMETRY_SQLITE_PATH: /data/telemetry.sqlite3
+      TELEMETRY_BEHIND_PROXY: "true"
+      TELEMETRY_ADMIN_USERNAME: ${TELEMETRY_ADMIN_USERNAME:-admin}
+      TELEMETRY_ADMIN_PASSWORD: ${TELEMETRY_ADMIN_PASSWORD:?set an administrator password}
+      TELEMETRY_ALLOW_HTTP_ADMIN: ${TELEMETRY_ALLOW_HTTP_ADMIN:-false}
+      TELEMETRY_ADMIN_ORIGIN: ${TELEMETRY_ADMIN_ORIGIN:-http://localhost:8080}
+      TELEMETRY_CLICKHOUSE_HOST: clickhouse
+      TELEMETRY_WRITER_PASSWORD: ${TELEMETRY_WRITER_PASSWORD:?set a writer password}
+      TELEMETRY_ACTIVITY_PASSWORD: ${TELEMETRY_ACTIVITY_PASSWORD:?set an activity reader password}
+      TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-90}
+      TELEMETRY_INGESTION_URL: ${TELEMETRY_INGESTION_URL:-http://localhost:8081/v1/events}
+      TELEMETRY_GRAFANA_URL: ${TELEMETRY_GRAFANA_URL-http://localhost:3000}
+      TELEMETRY_MCP_URL: ${TELEMETRY_MCP_URL:-}
+      TELEMETRY_MAX_BODY_BYTES: ${TELEMETRY_MAX_BODY_BYTES:-1048576}
+      TELEMETRY_MAX_EVENT_BYTES: ${TELEMETRY_MAX_EVENT_BYTES:-32768}
+      TELEMETRY_MAX_BATCH_EVENTS: ${TELEMETRY_MAX_BATCH_EVENTS:-250}
+      TELEMETRY_MAX_PROPERTY_DEPTH: ${TELEMETRY_MAX_PROPERTY_DEPTH:-12}
+      TELEMETRY_MAX_PROPERTY_NODES: ${TELEMETRY_MAX_PROPERTY_NODES:-1000}
+      TELEMETRY_MAX_INGEST_CONCURRENCY: ${TELEMETRY_MAX_INGEST_CONCURRENCY:-8}
+      TELEMETRY_PREAUTH_RATE: ${TELEMETRY_PREAUTH_RATE:-300}
+      TELEMETRY_PROJECT_RATE: ${TELEMETRY_PROJECT_RATE:-600}
+      TELEMETRY_LOGIN_RATE: ${TELEMETRY_LOGIN_RATE:-10}
+      TELEMETRY_BODY_TIMEOUT: ${TELEMETRY_BODY_TIMEOUT:-10}
+      TELEMETRY_HTTP_TIMEOUT: ${TELEMETRY_HTTP_TIMEOUT:-5}
+      TELEMETRY_SESSION_HOURS: ${TELEMETRY_SESSION_HOURS:-12}
+    volumes:
+      - sqlite-data:/data
+    ports:
+      - "${TELEMETRY_INGEST_BIND:-127.0.0.1}:${TELEMETRY_INGEST_PORT:-8081}:8001"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [web, data]
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      TELEMETRY_MAX_BODY_BYTES: ${TELEMETRY_MAX_BODY_BYTES:-1048576}
+    ports:
+      - "${TELEMETRY_ADMIN_BIND:-127.0.0.1}:${TELEMETRY_ADMIN_PORT:-8080}:8080"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, -T, "2", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [web]
+
+  grafana:
+    build: ./grafana
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${TELEMETRY_GRAFANA_ADMIN_PASSWORD:?set the Grafana administrator password}
+      GF_SERVER_ROOT_URL: ${TELEMETRY_GRAFANA_URL:-http://localhost:3000}
+      GF_PLUGINS_PREINSTALL_SYNC: grafana-clickhouse-datasource@4.24.0
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_COOKIE_SECURE: ${TELEMETRY_GRAFANA_COOKIE_SECURE:-false}
+      TELEMETRY_GRAFANA_DB_PASSWORD: ${TELEMETRY_GRAFANA_DB_PASSWORD:?set the Grafana database password}
+      TELEMETRY_MONITOR_DB_PASSWORD: ${TELEMETRY_MONITOR_DB_PASSWORD:?set a ClickHouse monitoring password}
+    ports:
+      - "${TELEMETRY_GRAFANA_BIND:-127.0.0.1}:${TELEMETRY_GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/universal-dashboards:ro
+    post_start:
+      - command: [python3, /opt/telemetry/import_clickhouse_dashboards.py]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, -T, "2", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    networks: [data, grafana-egress]
+
+  mcp:
+    build: ./mcp
+    profiles: [mcp]
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: telemetry_mcp
+      CLICKHOUSE_PASSWORD: ${TELEMETRY_MCP_DB_PASSWORD:-}
+      CLICKHOUSE_DATABASE: telemetry
+      CLICKHOUSE_SECURE: "false"
+      CLICKHOUSE_ALLOW_WRITE_ACCESS: "false"
+      CHDB_ENABLED: "false"
+      CLICKHOUSE_MCP_SERVER_TRANSPORT: http
+      CLICKHOUSE_MCP_BIND_HOST: 0.0.0.0
+      CLICKHOUSE_MCP_BIND_PORT: "8000"
+      CLICKHOUSE_MCP_ALLOWED_HOSTS: ${TELEMETRY_MCP_ALLOWED_HOSTS:-localhost:${TELEMETRY_MCP_PORT:-8000},127.0.0.1:${TELEMETRY_MCP_PORT:-8000}}
+      CLICKHOUSE_MCP_AUTH_TOKEN: ${TELEMETRY_MCP_TOKEN:-}
+      CLICKHOUSE_MCP_QUERY_TIMEOUT: "15"
+      CLICKHOUSE_MCP_MAX_WORKERS: "4"
+    ports:
+      - "${TELEMETRY_MCP_BIND:-127.0.0.1}:${TELEMETRY_MCP_PORT:-8000}:8000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    networks: [data, mcp-edge]
+
+networks:
+  web:
+  data:
+    internal: true
+  grafana-egress:
+  mcp-edge:
+
+volumes:
+  sqlite-data:
+  clickhouse-data:
+  grafana-data:

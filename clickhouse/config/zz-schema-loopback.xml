@@ -1,0 +1,17 @@
+<clickhouse>
+    <users>
+        <default remove="remove" />
+        <telemetry_schema>
+            <password from_env="CLICKHOUSE_PASSWORD" />
+            <networks>
+                <ip>127.0.0.1</ip>
+                <ip>::1</ip>
+            </networks>
+            <profile>default</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT ALL ON *.* WITH GRANT OPTION</query>
+            </grants>
+        </telemetry_schema>
+    </users>
+</clickhouse>

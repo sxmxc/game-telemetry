@@ -1,0 +1,21 @@
+[project]
+name = "telemetry-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "argon2-cffi==25.1.0",
+  "clickhouse-connect==1.13.0",
+  "fastapi==0.165.0",
+  "httpx==0.29.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.3",
+  "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: requires a running Docker Compose deployment"]
